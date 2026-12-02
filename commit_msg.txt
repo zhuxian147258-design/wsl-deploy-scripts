@@ -1,0 +1,13 @@
+适配本机 WSL2 + Docker Compose 全链路运行
+
+- compose.override.yaml：内置 MySQL 8.0（宿主 3307，避开 Windows MySQL80），
+  长驻服务加 restart: unless-stopped，等 MySQL 健康后再启动依赖服务
+- scripts/stack.sh：一键起停/状态/日志/重提作业，自带 dockerd 守护与健康等待
+- scripts/seed_demo.ps1：批量造 7 用户 34 条行为，便于 UserCF 找相似邻居
+- infra/flink/Dockerfile：回退 Flink 1.18.1（1.20.1 的 StatementSet + Python UDF
+  触发 FLINK-37222），连接器换 3.1.0-1.18 / 3.1.2-1.18，pip 走国内镜像
+- requirements.txt：补 python-dotenv（init_mysql / download_videos 依赖）
+- .gitattributes + scripts/normalize_lf.py：强制 LF，修复 bind mount 下
+  submit.sh 因 CRLF 报 "set: pipefail: invalid option name"
+- docs/：本地部署运行手册（含 8 个部署坑）与架构说明
+- README：补本机一键运行入口

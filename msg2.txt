@@ -1,0 +1,7 @@
+fix: 开启实时作业 checkpoint 并让控制台真实反映链路状态
+
+- pipeline.sql 显式 SET execution.checkpointing.*（提交容器不带 FLINK_PROPERTIES，
+  作业级 checkpoint 原本未开启，控制台一直 degraded）
+- compose.override 给 app 注入 FLINK_REST_URL / FLINK_JOB_ID
+- stack.sh submit 解析 Job ID 写回 .env，并同步到 app 容器
+- 运行手册补充该问题与验证方法

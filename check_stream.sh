@@ -1,0 +1,15 @@
+#!/bin/bash
+cd "/mnt/c/deep seek/rec"
+Q() { docker compose exec -T mysql mysql -uroot -p"$(grep '^MYSQL_PASSWORD=' .env | cut -d= -f2-)" -N -B -e "$1" 2>/dev/null; }
+echo "=== stream_events ==="
+Q "SELECT COUNT(*) AS n FROM yingke.stream_events;"
+Q "SELECT action, weight, COUNT(*) FROM yingke.stream_events GROUP BY action, weight ORDER BY weight DESC;"
+echo "=== stream_user_item_features ==="
+Q "SELECT COUNT(*) AS n FROM yingke.stream_user_item_features;"
+Q "SELECT user_id, item_id, ROUND(preference,2) pref, interactions FROM yingke.stream_user_item_features ORDER BY user_id, item_id LIMIT 12;"
+echo "=== stream_item_hotness ==="
+Q "SELECT COUNT(*) AS n FROM yingke.stream_item_hotness;"
+Q "SELECT item_id, window_start, ROUND(score,2), interactions FROM yingke.stream_item_hotness ORDER BY score DESC LIMIT 5;"
+echo "=== outbox / business events ==="
+Q "SELECT COUNT(*) FROM yingke.event_outbox;"
+Q "SELECT COUNT(*) FROM yingke.events;"
